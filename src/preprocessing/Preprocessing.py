@@ -36,7 +36,7 @@ def _build_preprocessor(X: pd.DataFrame) -> ColumnTransformer:
         ]
     
     )
-def general_preprocessing(csv_path: str) -> pd.DataFrame:
+def general_preprocessing() -> pd.DataFrame:
     
     """
     Shared data-quality cleaning ONLY (no task-specific leakage drops).
