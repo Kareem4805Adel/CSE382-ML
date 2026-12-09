@@ -219,3 +219,8 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+artifacts/
+*.joblib
+Data/H2.csv
+src/data/H2.csv
+
