@@ -1,8 +1,8 @@
+import importlib.util
 from pathlib import Path
 import numpy as np
-import pandas as pd
+import optuna
 import matplotlib.pyplot as plt
-from scipy.cluster.hierarchy import dendrogram, linkage
 from sklearn.cluster import AgglomerativeClustering
 from sklearn.metrics import davies_bouldin_score, silhouette_score
 from sklearn.model_selection import train_test_split
@@ -16,114 +16,106 @@ from src.preprocessing.Preprocessing import general_preprocessing, preprocess_cl
 df_clean = general_preprocessing()
 X_cluster_proc, preprocessor, X_cluster_raw = preprocess_clustering(df_clean)
 
-# 3. Representative Stratified Sampling (Agglomerative is O(n^2) memory)
-# Sample 5,000 rows stratified by MarketSegment so all booking channels stay proportional
-SAMPLE_SIZE = 5000
-idx_all = np.arange(len(X_cluster_raw))
+# 3. Stratified sample (n=10,000)
 idx_sample, _ = train_test_split(
-    idx_all,
-    train_size=SAMPLE_SIZE,
+    np.arange(len(X_cluster_raw)),
+    train_size=10000,
     stratify=X_cluster_raw["MarketSegment"],
     random_state=42,
 )
+X_data = X_cluster_proc[idx_sample]
+df_data_raw = X_cluster_raw.iloc[idx_sample].copy().reset_index(drop=True)
 
-X_sample = X_cluster_proc[idx_sample]
-df_sample_raw = X_cluster_raw.iloc[idx_sample].copy().reset_index(drop=True)
-print(f"Using stratified sample of {len(X_sample):,} bookings (from {len(X_cluster_proc):,} cleaned rows).")
+# Valid (linkage, metric) pairs (ward requires euclidean)
+LINKAGE_METRIC_MAP = {
+    "ward_euclidean": ("ward", "euclidean"),
+    "complete_euclidean": ("complete", "euclidean"),
+    "complete_manhattan": ("complete", "manhattan"),
+    "complete_cosine": ("complete", "cosine"),
+    "average_euclidean": ("average", "euclidean"),
+    "average_manhattan": ("average", "manhattan"),
+    "average_cosine": ("average", "cosine"),
+}
 
-# 4. Dendrogram (Ward linkage) to inspect natural cluster merges
-Z = linkage(X_sample, method="ward")
 
-fig, ax = plt.subplots(figsize=(11, 5))
-dendrogram(
-    Z,
-    truncate_mode="lastp",  # Show last 30 merged clusters for readability
-    p=30,
-    leaf_rotation=90,
-    leaf_font_size=8,
-    show_contracted=True,
-    ax=ax,
+# 4. Optuna Unsupervised Objective (no target labels used)
+def objective(trial):
+    n_clusters = trial.suggest_int("n_clusters", 2, 8)
+    lm_key = trial.suggest_categorical("linkage_metric", list(LINKAGE_METRIC_MAP.keys()))
+    linkage_type, metric_type = LINKAGE_METRIC_MAP[lm_key]
+
+    agg = AgglomerativeClustering(
+        n_clusters=n_clusters,
+        linkage=linkage_type,
+        metric=metric_type,
+    )
+    labels = agg.fit_predict(X_data)
+
+    sil = float(silhouette_score(X_data, labels, metric=metric_type))
+    db_idx = float(davies_bouldin_score(X_data, labels))
+
+    trial.set_user_attr("davies_bouldin", db_idx)
+    return sil
+
+
+# 5. Run Optuna Study
+study = optuna.create_study(
+    direction="maximize",
+    sampler=optuna.samplers.TPESampler(seed=42),
 )
-ax.set_title("Hierarchical Clustering Dendrogram (Ward Linkage, Stratified Sample n=5,000)")
-ax.set_xlabel("Cluster Size (Contracted Leaves)")
-ax.set_ylabel("Ward Distance")
-plt.tight_layout()
-plt.show()
+study.optimize(objective, n_trials=20, show_progress_bar=True)
 
-# 5. Investigate k = 2..8 using Silhouette Score & Davies-Bouldin Index
-k_values = range(2, 9)
-sil_scores = []
-db_scores = []
+best = study.best_trial
+best_linkage, best_metric = LINKAGE_METRIC_MAP[best.params["linkage_metric"]]
+best_k = best.params["n_clusters"]
 
-print("\n=== Cluster Count Investigation (Agglomerative, Ward) ===")
-for k in k_values:
-    agg = AgglomerativeClustering(n_clusters=k, linkage="ward")
-    labels = agg.fit_predict(X_sample)
-    sil = silhouette_score(X_sample, labels)
-    db = davies_bouldin_score(X_sample, labels)
-    sil_scores.append(sil)
-    db_scores.append(db)
-    print(f"k = {k} | Silhouette Score: {sil:.4f} (higher is better) | Davies-Bouldin: {db:.4f} (lower is better)")
+print("\n=== Best Agglomerative Hyperparameters (Optuna) ===")
+print({"n_clusters": best_k, "linkage": best_linkage, "metric": best_metric})
+print(f"Silhouette: {best.value:.4f} | Davies-Bouldin: {best.user_attrs['davies_bouldin']:.4f}")
 
-# Plot Silhouette & Davies-Bouldin across k
-fig, axes = plt.subplots(1, 2, figsize=(11, 4))
-axes[0].plot(list(k_values), sil_scores, marker="o", color="steelblue", linewidth=2)
-axes[0].set_title("Silhouette Score vs. Number of Clusters (k)")
-axes[0].set_xlabel("Number of Clusters (k)")
-axes[0].set_ylabel("Silhouette Score")
-axes[0].grid(True, alpha=0.3)
+# 6. Fit final Agglomerative model with best parameters
+best_agg = AgglomerativeClustering(
+    n_clusters=best_k,
+    linkage=best_linkage,
+    metric=best_metric,
+)
+best_labels = best_agg.fit_predict(X_data)
 
-axes[1].plot(list(k_values), db_scores, marker="s", color="crimson", linewidth=2)
-axes[1].set_title("Davies-Bouldin Index vs. Number of Clusters (k)")
-axes[1].set_xlabel("Number of Clusters (k)")
-axes[1].set_ylabel("Davies-Bouldin Index")
-axes[1].grid(True, alpha=0.3)
-
-plt.tight_layout()
-plt.show()
-
-# 6. Fit final Agglomerative model with best k (highest Silhouette Score)
-best_k = list(k_values)[int(np.argmax(sil_scores))]
-print(f"\nSelected best k = {best_k} (highest Silhouette Score)")
-
-final_agg = AgglomerativeClustering(n_clusters=best_k, linkage="ward")
-cluster_labels = final_agg.fit_predict(X_sample)
-df_sample_raw["Cluster"] = cluster_labels
-
-# 7. 2D PCA Visualization of Clusters (using apply_pca from PreprocessingV1.1.py)
-X_sample_pca, pca = apply_pca(X_sample, n_components=2)
+# 7. 2D PCA Visualization (matplotlib only)
+X_pca, pca = apply_pca(X_data, n_components=2)
 var_explained = pca.explained_variance_ratio_.sum() * 100
 
 fig, ax = plt.subplots(figsize=(8, 6))
 for c in range(best_k):
-    mask = cluster_labels == c
+    mask = best_labels == c
     ax.scatter(
-        X_sample_pca[mask, 0],
-        X_sample_pca[mask, 1],
-        s=15,
-        alpha=0.6,
-        label=f"Cluster {c} (n={mask.sum():,})",
+        X_pca[mask, 0], X_pca[mask, 1],
+        s=15, alpha=0.65, label=f"Cluster {c} (n={mask.sum():,})"
     )
-ax.set_title(f"Agglomerative Clusters in 2D PCA Space ({var_explained:.1f}% Variance Explained)")
+
+ax.set_title(f"Optuna-Tuned Agglomerative Clusters in 2D PCA ({var_explained:.1f}% Variance)")
 ax.set_xlabel("PC 1")
 ax.set_ylabel("PC 2")
-ax.legend()
+ax.legend(bbox_to_anchor=(1.02, 1), loc="upper left", fontsize=8)
 ax.grid(True, alpha=0.3)
 plt.tight_layout()
 plt.show()
 
-# 8. Cluster Interpretation Table (Booking Characteristics per Cluster)
-numeric_summary_cols = [
+# 8. Cluster Interpretation
+df_data_raw["Cluster"] = best_labels
+numeric_cols = [
     "LeadTime", "TotalNights", "TotalGuests", "ADR",
     "TotalOfSpecialRequests", "IsRepeatedGuest", "PreviousCancellations"
 ]
-print("\n=== Cluster Profile (Numeric Means) ===")
-print(df_sample_raw.groupby("Cluster")[numeric_summary_cols].mean().round(2))
+print("\n=== Agglomerative Cluster Profile (Numeric Means) ===")
+print(df_data_raw.groupby("Cluster")[numeric_cols].mean().round(2))
 
-print("\n=== Cluster Profile (Top MarketSegment & CustomerType) ===")
+print("\n=== Top MarketSegment & CustomerType per Cluster ===")
 for c in range(best_k):
-    sub = df_sample_raw[df_sample_raw["Cluster"] == c]
-    top_seg = sub["MarketSegment"].mode()[0]
-    top_cust = sub["CustomerType"].mode()[0]
-    top_dep = sub["DepositType"].mode()[0]
-    print(f"Cluster {c} (n={len(sub):,}): Top Segment={top_seg}, Top Customer={top_cust}, Top Deposit={top_dep}")
+    sub = df_data_raw[df_data_raw["Cluster"] == c]
+    print(
+        f"Cluster {c} (n={len(sub):,}): "
+        f"Top Segment={sub['MarketSegment'].mode()[0]}, "
+        f"Top Customer={sub['CustomerType'].mode()[0]}, "
+        f"Top Deposit={sub['DepositType'].mode()[0]}"
+    )

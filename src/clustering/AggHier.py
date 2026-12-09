@@ -18,7 +18,7 @@ X_cluster_proc, preprocessor, X_cluster_raw = preprocess_clustering(df_clean)
 
 # 3. Representative Stratified Sampling (Agglomerative is O(n^2) memory)
 # Sample 5,000 rows stratified by MarketSegment so all booking channels stay proportional
-SAMPLE_SIZE = 5000
+SAMPLE_SIZE = 10000
 idx_all = np.arange(len(X_cluster_raw))
 idx_sample, _ = train_test_split(
     idx_all,
@@ -51,42 +51,40 @@ plt.tight_layout()
 plt.show()
 
 # 5. Investigate k = 2..8 using Silhouette Score & Davies-Bouldin Index
-#k_values = range(2, 9)
-#sil_scores = []
-#db_scores = []
+k_values = range(2, 9)
+sil_scores = []
+db_scores = []
 
-
-#print("\n=== Cluster Count Investigation (Agglomerative, Ward) ===")
-#for k in k_values:
-#    agg = AgglomerativeClustering(n_clusters=k, linkage="ward")
-#    labels = agg.fit_predict(X_sample)
-#    sil = silhouette_score(X_sample, labels)
-#    db = davies_bouldin_score(X_sample, labels)
-#    sil_scores.append(sil)
-#    db_scores.append(db)
-#    print(f"k = {k} | Silhouette Score: {sil:.4f} (higher is better) | Davies-Bouldin: {db:.4f} (lower is better)")
-
+print("\n=== Cluster Count Investigation (Agglomerative, Ward) ===")
+for k in k_values:
+    agg = AgglomerativeClustering(n_clusters=k, linkage="ward")
+    labels = agg.fit_predict(X_sample)
+    sil = silhouette_score(X_sample, labels)
+    db = davies_bouldin_score(X_sample, labels)
+    sil_scores.append(sil)
+    db_scores.append(db)
+    print(f"k = {k} | Silhouette Score: {sil:.4f} (higher is better) | Davies-Bouldin: {db:.4f} (lower is better)")
 
 # Plot Silhouette & Davies-Bouldin across k
-#fig, axes = plt.subplots(1, 2, figsize=(11, 4))
-#axes[0].plot(list(k_values), sil_scores, marker="o", color="steelblue", linewidth=2)
-#xes[0].set_title("Silhouette Score vs. Number of Clusters (k)")
-#axes[0].set_xlabel("Number of Clusters (k)")
-#axes[0].set_ylabel("Silhouette Score")
-#axes[0].grid(True, alpha=0.3)
+fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+axes[0].plot(list(k_values), sil_scores, marker="o", color="steelblue", linewidth=2)
+axes[0].set_title("Silhouette Score vs. Number of Clusters (k)")
+axes[0].set_xlabel("Number of Clusters (k)")
+axes[0].set_ylabel("Silhouette Score")
+axes[0].grid(True, alpha=0.3)
 
-#axes[1].plot(list(k_values), db_scores, marker="s", color="crimson", linewidth=2)
-#axes[1].set_title("Davies-Bouldin Index vs. Number of Clusters (k)")
-#axes[1].set_xlabel("Number of Clusters (k)")
-#axes[1].set_ylabel("Davies-Bouldin Index")
-#axes[1].grid(True, alpha=0.3)
+axes[1].plot(list(k_values), db_scores, marker="s", color="crimson", linewidth=2)
+axes[1].set_title("Davies-Bouldin Index vs. Number of Clusters (k)")
+axes[1].set_xlabel("Number of Clusters (k)")
+axes[1].set_ylabel("Davies-Bouldin Index")
+axes[1].grid(True, alpha=0.3)
 
-#plt.tight_layout()
-#plt.show()
+plt.tight_layout()
+plt.show()
 
 # 6. Fit final Agglomerative model with best k (highest Silhouette Score)
-best_k = 2
-#print(f"\nSelected best k = {best_k} (highest Silhouette Score)")
+best_k = list(k_values)[int(np.argmax(sil_scores))]
+print(f"\nSelected best k = {best_k} (highest Silhouette Score)")
 
 final_agg = AgglomerativeClustering(n_clusters=best_k, linkage="ward")
 cluster_labels = final_agg.fit_predict(X_sample)
