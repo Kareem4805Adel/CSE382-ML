@@ -9,6 +9,8 @@ from src.classification.Decision_Tree.dt_baseline import run_dt_baseline
 from src.classification.Decision_Tree.dt_tuned import run_dt_tuned
 from src.classification.Logistic_Regression.baseline import run_lr_baseline
 from src.classification.Logistic_Regression.tuned_logistic_regression import run_lr_tuned
+from src.classification.Random_Forest.rf_baseline import run_rf_baseline
+from src.classification.Random_Forest.rf_tuned import run_rf_tuned
 
 
 def plot_pca_explained_variance(pca_step, output_path: str = "outputs/pca_explained_variance.png"):
@@ -53,9 +55,15 @@ def main():
     _, lr_base = run_lr_baseline(X_train, X_test, y_train, y_test, preprocessor=prep)
     _, lr_tuned = run_lr_tuned(X_train, X_test, y_train, y_test, preprocessor=prep)
 
-    # 4. Select winning feature spaces strictly by CV F1 (never by test score)
+    # 4. Run Random Forest (Baseline + Tuned across Original, PCA, LDA)
+    print("\n--- Running Random Forest (Baseline & Tuned) ---")
+    _, rf_base = run_rf_baseline(X_train, X_test, y_train, y_test, preprocessor=prep)
+    _, rf_tuned = run_rf_tuned(X_train, X_test, y_train, y_test, preprocessor=prep)
+
+    # 5. Select winning feature spaces strictly by CV F1 (never by test score)
     best_dt_space = max(dt_tuned.keys(), key=lambda k: dt_tuned[k]["cv_f1_mean"])
     best_lr_space = max(lr_tuned.keys(), key=lambda k: lr_tuned[k]["cv_f1_mean"])
+    best_rf_space = max(rf_tuned.keys(), key=lambda k: rf_tuned[k]["cv_f1_mean"])
 
     print(
         f"\nSelected Decision Tree Space (by cv_f1_mean): {best_dt_space} "
@@ -65,14 +73,20 @@ def main():
         f"Selected Logistic Regression Space (by cv_f1_mean): {best_lr_space} "
         f"(CV F1 = {lr_tuned[best_lr_space]['cv_f1_mean']}, Test F1 = {lr_tuned[best_lr_space]['test_f1']})"
     )
+    print(
+        f"Selected Random Forest Space (by cv_f1_mean): {best_rf_space} "
+        f"(CV F1 = {rf_tuned[best_rf_space]['cv_f1_mean']}, Test F1 = {rf_tuned[best_rf_space]['test_f1']})"
+    )
 
-    # 5. Save combined comparison table, best hyperparameters, and PCA plot
+    # 6. Save combined comparison table, best hyperparameters, and PCA plot
     os.makedirs("outputs", exist_ok=True)
     all_rows = (
         list(dt_base.values())
         + list(dt_tuned.values())
         + list(lr_base.values())
         + list(lr_tuned.values())
+        + list(rf_base.values())
+        + list(rf_tuned.values())
     )
     table = pd.DataFrame(all_rows)
     table.drop(columns=["confusion_matrix", "best_params"], errors="ignore").to_csv(
@@ -84,6 +98,7 @@ def main():
             {
                 "DecisionTree": {k: v["best_params"] for k, v in dt_tuned.items()},
                 "LogisticRegression": {k: v["best_params"] for k, v in lr_tuned.items()},
+                "RandomForest": {k: v["best_params"] for k, v in rf_tuned.items()},
             },
             f,
             indent=2,
@@ -95,7 +110,7 @@ def main():
         output_path="outputs/pca_explained_variance.png",
     )
 
-    # 6. Print full 12-row comparison summary
+    # 7. Print full 18-row comparison summary
     cols = ["model", "cv_f1_mean", "cv_roc_auc_mean", "test_f1", "test_roc_auc", "train_time_sec"]
     print("\n" + table[cols].to_string(index=False))
 
