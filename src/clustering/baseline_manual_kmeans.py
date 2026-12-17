@@ -1,9 +1,16 @@
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score, davies_bouldin_score
+from src.preprocessing.Preprocessing import general_preprocessing, preprocess_clustering
 
-from src.preprocessing.preprocess import load_and_preprocess_clustering
+import sys
+from pathlib import Path
 
-X, df_raw = load_and_preprocess_clustering()
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+sys.path.append(str(PROJECT_ROOT))
+
+df_clean = general_preprocessing()
+df_clean = df_clean[df_clean["ADR"] < 5000]
+X, preprocessor, X_raw = preprocess_clustering(df_clean)
 
 model = KMeans(n_clusters=4, n_init=10, random_state=42)
 model.fit(X)
