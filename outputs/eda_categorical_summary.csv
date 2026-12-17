@@ -1,0 +1,10 @@
+column,unique_values_cleaned,unique_values_raw,top_category,top_count,top_pct
+Meal,4,4,BB,41160,77.26
+Country,16,166,PRT,13124,24.63
+MarketSegment,8,8,Online TA,34929,65.56
+DistributionChannel,5,5,TA/TO,44442,83.42
+ReservedRoomType,7,8,A,37835,71.02
+AssignedRoomType,8,9,A,33377,62.65
+DepositType,3,3,No Deposit,52414,98.39
+CustomerType,4,4,Transient,44522,83.57
+ReservationStatus,3,3,Check-Out,37239,69.9

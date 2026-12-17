@@ -1,0 +1,38 @@
+{
+  "raw_rows": 79330,
+  "raw_columns": 31,
+  "exact_duplicates_removed": 25902,
+  "zero_guest_rows_removed": 167,
+  "negative_adr_rows_removed": 0,
+  "extreme_adr_ge_5000_in_clean": 1,
+  "cleaned_rows": 53274,
+  "cleaned_columns": 33,
+  "missing_values_raw": {
+    "Children": 4,
+    "Country": 24,
+    "Agent": 8131,
+    "Company": 75641
+  },
+  "cancel_rate_raw": 0.4173,
+  "cancel_rate_cleaned": 0.301,
+  "adr_mean_cleaned": 111.27,
+  "adr_median_cleaned": 105.3,
+  "adr_max_cleaned": 5400.0,
+  "top_15_countries": [
+    "PRT",
+    "FRA",
+    "GBR",
+    "DEU",
+    "ESP",
+    "ITA",
+    "BEL",
+    "BRA",
+    "NLD",
+    "USA",
+    "CHE",
+    "IRL",
+    "AUT",
+    "CHN",
+    "SWE"
+  ]
+}

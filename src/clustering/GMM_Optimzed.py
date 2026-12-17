@@ -29,7 +29,7 @@ def silhouette_fast(labels):
 
 def objective(trial):
     params = {
-        "n_components": trial.suggest_int("n_components", 3, 10),
+        "n_components": trial.suggest_int("n_components", 2, 10),
         "covariance_type": trial.suggest_categorical("covariance_type", ["full", "tied", "diag", "spherical"]),
         "reg_covar": trial.suggest_float("reg_covar", 1e-6, 1e-2, log=True),
         "n_init": trial.suggest_int("n_init", 1, 3),

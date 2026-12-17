@@ -1,0 +1,11 @@
+{
+  "selected_model": "GMM Tuned (Optuna)",
+  "artifact_file": "cluster_gmm_tuned_artifact.joblib",
+  "selection_criterion": "Highest Silhouette Score among full-dataset clustering models",
+  "silhouette": 0.5238,
+  "davies_bouldin": 1.2111,
+  "best_overall_model": "Agglomerative Tuned (Optuna)",
+  "best_overall_artifact_file": "cluster_agglomerative_tuned_artifact.joblib",
+  "best_overall_silhouette": 0.8652,
+  "best_overall_davies_bouldin": 0.643
+}

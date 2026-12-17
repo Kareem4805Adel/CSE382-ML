@@ -1,4 +1,9 @@
 pandas
 numpy
 scikit-learn
+scipy
+joblib
+matplotlib
+optuna
 xgboost
+streamlit

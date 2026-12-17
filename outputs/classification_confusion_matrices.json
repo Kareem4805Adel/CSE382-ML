@@ -1,0 +1,182 @@
+{
+  "DecisionTree_Baseline_Original": [
+    [
+      6060,
+      1388
+    ],
+    [
+      1259,
+      1948
+    ]
+  ],
+  "DecisionTree_Baseline_PCA": [
+    [
+      5950,
+      1498
+    ],
+    [
+      1444,
+      1763
+    ]
+  ],
+  "DecisionTree_Baseline_LDA": [
+    [
+      5742,
+      1706
+    ],
+    [
+      1712,
+      1495
+    ]
+  ],
+  "DecisionTree_Tuned_Original": [
+    [
+      6518,
+      930
+    ],
+    [
+      1372,
+      1835
+    ]
+  ],
+  "DecisionTree_Tuned_PCA": [
+    [
+      6274,
+      1174
+    ],
+    [
+      1520,
+      1687
+    ]
+  ],
+  "DecisionTree_Tuned_LDA": [
+    [
+      6253,
+      1195
+    ],
+    [
+      1455,
+      1752
+    ]
+  ],
+  "LogisticRegression_Baseline_Original": [
+    [
+      6802,
+      646
+    ],
+    [
+      1894,
+      1313
+    ]
+  ],
+  "LogisticRegression_Baseline_PCA": [
+    [
+      6812,
+      636
+    ],
+    [
+      1959,
+      1248
+    ]
+  ],
+  "LogisticRegression_Baseline_LDA": [
+    [
+      6772,
+      676
+    ],
+    [
+      1892,
+      1315
+    ]
+  ],
+  "LogisticRegression_Tuned_Original": [
+    [
+      5401,
+      2047
+    ],
+    [
+      936,
+      2271
+    ]
+  ],
+  "LogisticRegression_Tuned_PCA": [
+    [
+      5304,
+      2144
+    ],
+    [
+      954,
+      2253
+    ]
+  ],
+  "LogisticRegression_Tuned_LDA": [
+    [
+      5432,
+      2016
+    ],
+    [
+      972,
+      2235
+    ]
+  ],
+  "RandomForest_Baseline_Original": [
+    [
+      6763,
+      685
+    ],
+    [
+      1347,
+      1860
+    ]
+  ],
+  "RandomForest_Baseline_PCA": [
+    [
+      6791,
+      657
+    ],
+    [
+      1496,
+      1711
+    ]
+  ],
+  "RandomForest_Baseline_LDA": [
+    [
+      5726,
+      1722
+    ],
+    [
+      1706,
+      1501
+    ]
+  ],
+  "RandomForest_Tuned_Original": [
+    [
+      6823,
+      625
+    ],
+    [
+      1422,
+      1785
+    ]
+  ],
+  "RandomForest_Tuned_PCA": [
+    [
+      6816,
+      632
+    ],
+    [
+      1487,
+      1720
+    ]
+  ],
+  "RandomForest_Tuned_LDA": [
+    [
+      6639,
+      809
+    ],
+    [
+      1777,
+      1430
+    ]
+  ]
+}

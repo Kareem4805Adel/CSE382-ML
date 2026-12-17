@@ -115,10 +115,11 @@ print("\n=== DBSCAN Cluster Profile (Numeric Means; -1 = Noise) ===")
 print(df_data_raw.groupby("Cluster")[numeric_cols].mean().round(2))
 print("\n=== Top MarketSegment & CustomerType per Cluster ===")
 print("\n=== Top MarketSegment & CustomerType per Cluster ===")
-for c in range(best_labels):
+for c in sorted(set(best_labels)):
     sub = df_data_raw[df_data_raw["Cluster"] == c]
+    label_name = "Noise (-1)" if c == -1 else f"Cluster {c}"
     print(
-        f"Cluster {c} (n={len(sub):,}): "
+        f"{label_name} (n={len(sub):,}): "
         f"Top Segment={sub['MarketSegment'].mode()[0]}, "
         f"Top Customer={sub['CustomerType'].mode()[0]}, "
         f"Top Deposit={sub['DepositType'].mode()[0]}"

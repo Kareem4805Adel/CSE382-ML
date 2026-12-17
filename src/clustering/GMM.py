@@ -1,4 +1,4 @@
-"""GMM clustering - BASELINE (fixed settings, no hyperparameter tuning)."""
+"""GMM clustering - BASELINE (default covariance_type='full', best k selected via k=2..8 sweep)."""
 import sys
 from pathlib import Path
 
@@ -17,18 +17,39 @@ X_cluster_proc, preprocessor, X_cluster_raw = preprocess_clustering(df_clean)
 df_raw = X_cluster_raw.copy().reset_index(drop=True)
 print(f"Using all {len(X_cluster_proc):,} bookings, {X_cluster_proc.shape[1]} features after preprocessing.")
 
-# 2. Fit baseline GMM (hand-picked settings, no tuning)
-BASE_K = 3
+# 2. Investigate k = 2..8 with default covariance_type='full' (no arbitrary guess)
+k_values = list(range(2, 9))
+sil_scores = []
+db_scores = []
+bic_scores = []
+aic_scores = []
+
+print("\n=== Baseline GMM: Cluster Count Investigation (k=2..8, covariance_type='full') ===")
+for k in k_values:
+    gmm_tmp = GaussianMixture(n_components=k, covariance_type="full", random_state=42)
+    lbl_tmp = gmm_tmp.fit_predict(X_cluster_proc)
+    s = float(silhouette_score(X_cluster_proc, lbl_tmp, sample_size=10000, random_state=42))
+    d = float(davies_bouldin_score(X_cluster_proc, lbl_tmp))
+    b = float(gmm_tmp.bic(X_cluster_proc))
+    a = float(gmm_tmp.aic(X_cluster_proc))
+    sil_scores.append(s)
+    db_scores.append(d)
+    bic_scores.append(b)
+    aic_scores.append(a)
+    print(f"k = {k} | Silhouette: {s:.4f} | Davies-Bouldin: {d:.4f} | BIC: {b:.1f}")
+
+best_idx = int(np.argmax(sil_scores))
+BASE_K = k_values[best_idx]
 gmm = GaussianMixture(n_components=BASE_K, covariance_type="full", random_state=42)
 cluster_labels = gmm.fit_predict(X_cluster_proc)
 df_raw["Cluster"] = cluster_labels
 
-# 3. Unsupervised metrics (silhouette on a 10,000-row sample because it is slow on all rows)
-sil = silhouette_score(X_cluster_proc, cluster_labels, sample_size=10000, random_state=42)
-db = davies_bouldin_score(X_cluster_proc, cluster_labels)
-print(f"\n=== Baseline GMM (k={BASE_K}, covariance_type='full') ===")
+# 3. Unsupervised metrics for selected baseline k
+sil = sil_scores[best_idx]
+db = db_scores[best_idx]
+print(f"\n=== Baseline GMM (selected k={BASE_K}, covariance_type='full') ===")
 print(f"Silhouette: {sil:.4f} (higher is better) | Davies-Bouldin: {db:.4f} (lower is better)")
-print(f"BIC: {gmm.bic(X_cluster_proc):.1f} | AIC: {gmm.aic(X_cluster_proc):.1f} (lower is better)")
+print(f"BIC: {bic_scores[best_idx]:.1f} | AIC: {aic_scores[best_idx]:.1f} (lower is better)")
 
 # 4. 2D PCA visualization of clusters
 X_pca, pca = apply_pca(X_cluster_proc, n_components=2)
