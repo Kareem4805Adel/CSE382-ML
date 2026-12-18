@@ -56,7 +56,6 @@ sil = silhouette_fast(cluster_labels)
 db = davies_bouldin_score(X_cluster_proc, cluster_labels)
 print(f"\n=== Tuned GMM (k={best_k}, covariance_type='{best['covariance_type']}') ===")
 print(f"Silhouette: {sil:.4f} (higher is better) | Davies-Bouldin: {db:.4f} (lower is better)")
-print(f"BIC: {gmm.bic(X_cluster_proc):.1f} | AIC: {gmm.aic(X_cluster_proc):.1f} (lower is better)")
 
 # 4. 2D PCA visualization of clusters
 X_pca, pca = apply_pca(X_cluster_proc, n_components=2)

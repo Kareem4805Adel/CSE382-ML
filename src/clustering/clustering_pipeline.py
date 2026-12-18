@@ -118,8 +118,6 @@ def run_clustering_pipeline(
         "noise_pct": 0.0,
         "silhouette": round(float(ns_km_b["sil"]), 4),
         "davies_bouldin": round(float(ns_km_b["dbi"]), 4),
-        "bic": None,
-        "aic": None,
         "params": json.dumps({"n_clusters": int(km_b_model.n_clusters), "n_init": int(km_b_model.n_init)}),
         "opt_time_sec": round(t_km_b, 3),
     })
@@ -143,8 +141,6 @@ def run_clustering_pipeline(
         "noise_pct": 0.0,
         "silhouette": round(float(km_study.best_value), 4),
         "davies_bouldin": round(float(ns_km_t["dbi"]), 4),
-        "bic": None,
-        "aic": None,
         "params": json.dumps(km_study.best_params),
         "opt_time_sec": round(t_km_t, 3),
     })
@@ -173,8 +169,6 @@ def run_clustering_pipeline(
         "noise_pct": 0.0,
         "silhouette": round(float(ns_gmm_b["sil"]), 4),
         "davies_bouldin": round(float(ns_gmm_b["db"]), 4),
-        "bic": round(float(gmm_b_model.bic(X_gmm_b)), 1),
-        "aic": round(float(gmm_b_model.aic(X_gmm_b)), 1),
         "params": json.dumps({"n_components": int(ns_gmm_b["BASE_K"]), "covariance_type": "full"}),
         "opt_time_sec": round(t_gmm_b, 3),
     })
@@ -199,8 +193,6 @@ def run_clustering_pipeline(
         "noise_pct": 0.0,
         "silhouette": round(float(ns_gmm_t["sil"]), 4),
         "davies_bouldin": round(float(ns_gmm_t["db"]), 4),
-        "bic": round(float(gmm_t_model.bic(X_gmm_t)), 1),
-        "aic": round(float(gmm_t_model.aic(X_gmm_t)), 1),
         "params": json.dumps(ns_gmm_t["best"]),
         "opt_time_sec": round(t_gmm_t, 3),
     })
@@ -229,8 +221,6 @@ def run_clustering_pipeline(
         "noise_pct": 0.0,
         "silhouette": round(float(ns_agg_b["sil_scores"][agg_k_idx]), 4),
         "davies_bouldin": round(float(ns_agg_b["db_scores"][agg_k_idx]), 4),
-        "bic": None,
-        "aic": None,
         "params": json.dumps({"n_clusters": agg_b_k, "linkage": "ward", "metric": "euclidean"}),
         "opt_time_sec": round(t_agg_b, 3),
     })
@@ -259,8 +249,6 @@ def run_clustering_pipeline(
         "noise_pct": 0.0,
         "silhouette": round(float(agg_best.value), 4),
         "davies_bouldin": round(float(agg_best.user_attrs["davies_bouldin"]), 4),
-        "bic": None,
-        "aic": None,
         "params": json.dumps(agg_best_params),
         "opt_time_sec": round(t_agg_t, 3),
     })
@@ -290,8 +278,6 @@ def run_clustering_pipeline(
         "noise_pct": round(db_b_noise, 2),
         "silhouette": round(float(ns_db_b["best_sil"]), 4),
         "davies_bouldin": round(db_b_dbi, 4),
-        "bic": None,
-        "aic": None,
         "params": json.dumps(ns_db_b["best_params"]),
         "opt_time_sec": round(t_db_b, 3),
     })
@@ -315,8 +301,6 @@ def run_clustering_pipeline(
         "noise_pct": round(float(db_t_best.user_attrs["noise_pct"]), 2),
         "silhouette": round(float(db_t_best.value), 4),
         "davies_bouldin": round(float(db_t_best.user_attrs["davies_bouldin"]), 4),
-        "bic": None,
-        "aic": None,
         "params": json.dumps(db_t_best.params),
         "opt_time_sec": round(t_db_t, 3),
     })

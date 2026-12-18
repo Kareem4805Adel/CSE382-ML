@@ -21,8 +21,6 @@ print(f"Using all {len(X_cluster_proc):,} bookings, {X_cluster_proc.shape[1]} fe
 k_values = list(range(2, 9))
 sil_scores = []
 db_scores = []
-bic_scores = []
-aic_scores = []
 
 print("\n=== Baseline GMM: Cluster Count Investigation (k=2..8, covariance_type='full') ===")
 for k in k_values:
@@ -30,13 +28,9 @@ for k in k_values:
     lbl_tmp = gmm_tmp.fit_predict(X_cluster_proc)
     s = float(silhouette_score(X_cluster_proc, lbl_tmp, sample_size=10000, random_state=42))
     d = float(davies_bouldin_score(X_cluster_proc, lbl_tmp))
-    b = float(gmm_tmp.bic(X_cluster_proc))
-    a = float(gmm_tmp.aic(X_cluster_proc))
     sil_scores.append(s)
     db_scores.append(d)
-    bic_scores.append(b)
-    aic_scores.append(a)
-    print(f"k = {k} | Silhouette: {s:.4f} | Davies-Bouldin: {d:.4f} | BIC: {b:.1f}")
+    print(f"k = {k} | Silhouette: {s:.4f} | Davies-Bouldin: {d:.4f}")
 
 best_idx = int(np.argmax(sil_scores))
 BASE_K = k_values[best_idx]
@@ -49,7 +43,6 @@ sil = sil_scores[best_idx]
 db = db_scores[best_idx]
 print(f"\n=== Baseline GMM (selected k={BASE_K}, covariance_type='full') ===")
 print(f"Silhouette: {sil:.4f} (higher is better) | Davies-Bouldin: {db:.4f} (lower is better)")
-print(f"BIC: {bic_scores[best_idx]:.1f} | AIC: {aic_scores[best_idx]:.1f} (lower is better)")
 
 # 4. 2D PCA visualization of clusters
 X_pca, pca = apply_pca(X_cluster_proc, n_components=2)
