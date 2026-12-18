@@ -130,10 +130,23 @@ def _inject_styles() -> None:
         .kpi-val { font-size: 1.45rem; color: #0f172a; font-weight: 700; margin-top: 0.15rem; }
         .winner-banner {
             background: linear-gradient(90deg, #eff6ff 0%, #f0fdf4 100%);
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
             border-left: 5px solid #2563eb;
             border-radius: 8px;
             padding: 0.9rem 1.2rem;
             margin: 0.75rem 0 1.2rem 0;
+            line-height: 1.65;
+        }
+        .winner-banner strong {
+            color: #0f172a;
+        }
+        .winner-banner code {
+            color: #1e3a8a;
+            background: #dbeafe;
+            padding: 0.12rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 600;
         }
         </style>
         """,

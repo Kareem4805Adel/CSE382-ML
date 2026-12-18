@@ -3,8 +3,8 @@
 An end-to-end machine learning application built on the **City Hotel (`H2.csv`)** booking demand dataset (79,330 raw records, 31 source variables) covering **Exploratory Data Analysis (EDA)**, **Task A: ADR Regression**, **Task B: IsCanceled Classification**, **Task C: Unsupervised Customer Segmentation (Clustering)**, **PCA & LDA dimensionality reduction**, **Hyperparameter Optimization**, **Leakage Auditing**, **Saved Inference Artifacts**, and an interactive **Streamlit GUI** (`app.py`) + **CLI** (`main.py`).
 
 - **GitHub Repository:** https://github.com/Kareem4805Adel/CSE382-ML
-- **Latest Base Commit SHA:** `6f0aee322241cca00ac4b7190eefffc3ce602067` *(update after final commit/push if submitting ZIP)*
-- **Project Report:** [REPORT.md](REPORT.md) and [CSE382_Final_Project_Report.pdf](CSE382_Final_Project_Report.pdf)
+- **Latest Code Commit SHA:** `9ee840911818cfe1d4ef9ee4697614394b29ddf6` *(update after final commit/push if submitting ZIP)*
+- **Project Report:** [REPORT.md](REPORT.md), [CSE382_Final_Project_Report.pdf](CSE382_Final_Project_Report.pdf), and [CSE382_Final_Project_Report.docx](CSE382_Final_Project_Report.docx)
 
 ---
 
