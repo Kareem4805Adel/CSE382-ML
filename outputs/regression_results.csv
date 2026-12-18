@@ -1,9 +1,9 @@
 model,family,variant,feature_space,preprocessing,cv_mae,cv_mse,cv_rmse,cv_r2,test_mae,test_mse,test_rmse,test_r2,runtime_sec,n_components,explained_variance
-LinearRegression_Baseline_Original,LinearRegression,Baseline,Original,Preprocessing.py (Leakage-Audited),19.6683,714.9327,26.7334,0.592,19.741,750.6381,27.3978,0.5808,0.76,,
-LinearRegression_Baseline_PCA,LinearRegression,Baseline,PCA,Preprocessing.py (Leakage-Audited),21.3944,862.5045,29.365,0.5078,21.458,894.2227,29.9036,0.5006,0.59,36.0,0.991
-DecisionTree_Baseline_Original,DecisionTree,Baseline,Original,Preprocessing.py (Leakage-Audited),13.6636,602.8563,24.5433,0.656,13.2699,603.003,24.5561,0.6632,5.23,,
-DecisionTree_Tuned_Original,DecisionTree,Tuned,Original,Preprocessing.py (Leakage-Audited),13.2135,457.4194,21.3874,0.7389,12.8083,452.0119,21.2606,0.7476,11.24,,
-MLPRegressor_Baseline_Original,MLPRegressor,Baseline,Original,Preprocessing.py (Leakage-Audited),13.6603,420.8868,20.5099,0.7598,13.5303,425.964,20.6389,0.7621,72.5,,
-MLPRegressor_Tuned_Original,MLPRegressor,Tuned,Original,Preprocessing.py (Leakage-Audited),13.7188,419.7501,20.4878,0.7604,13.6692,441.001,21.0,0.7537,161.47,,
-RandomForest_Baseline_LegacyPrep,RandomForest,Baseline,Original,preprocess.py (Legacy),7.8154,712.6658,26.6958,0.6974,,,,,26.09,,
-RandomForest_Tuned_LegacyPrep,RandomForest,Tuned,Original,preprocess.py (Legacy),,,,,7.1941,244.9861,15.652,0.8413,229.4,,
+LinearRegression_Baseline_Original,LinearRegression,Baseline,Original,Preprocessing.py (Leakage-Audited),19.6683,714.9327,26.7334,0.592,19.741,750.6381,27.3978,0.5808,2.35,,
+LinearRegression_Baseline_PCA,LinearRegression,Baseline,PCA,Preprocessing.py (Leakage-Audited),21.3944,862.5045,29.365,0.5078,21.458,894.2227,29.9036,0.5006,1.51,36.0,0.991
+DecisionTree_Baseline_Original,DecisionTree,Baseline,Original,Preprocessing.py (Leakage-Audited),13.6636,602.8563,24.5433,0.656,13.2699,603.003,24.5561,0.6632,17.53,,
+DecisionTree_Tuned_Original,DecisionTree,Tuned,Original,Preprocessing.py (Leakage-Audited),13.2135,457.4194,21.3874,0.7389,12.8083,452.0119,21.2606,0.7476,35.1,,
+MLPRegressor_Baseline_Original,MLPRegressor,Baseline,Original,Preprocessing.py (Leakage-Audited),13.6603,420.8868,20.5099,0.7598,13.5303,425.964,20.6389,0.7621,71.62,,
+MLPRegressor_Tuned_Original,MLPRegressor,Tuned,Original,Preprocessing.py (Leakage-Audited),13.7188,419.7501,20.4878,0.7604,13.6692,441.001,21.0,0.7537,302.46,,
+RandomForest_Baseline_Original,RandomForest,Baseline,Original,Preprocessing.py (Leakage-Audited),10.7882,328.4974,18.1202,0.8126,10.6385,341.687,18.4848,0.8092,103.98,,
+RandomForest_Tuned_Original,RandomForest,Tuned,Original,Preprocessing.py (Leakage-Audited),10.8158,327.0318,18.084,0.8134,10.6496,339.2888,18.4198,0.8105,302.01,,

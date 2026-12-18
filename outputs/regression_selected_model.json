@@ -1,11 +1,11 @@
 {
-  "selected_model": "MLPRegressor_Tuned_Original",
-  "artifact_file": "reg_mlp_tuned_original_artifact.joblib",
+  "selected_model": "RandomForest_Tuned_Original",
+  "artifact_file": "reg_rf_tuned_original_artifact.joblib",
   "selection_criterion": "Lowest 5-fold CV RMSE among leakage-audited Preprocessing.py models",
-  "cv_rmse": 20.4878,
-  "cv_mae": 13.7188,
-  "cv_r2": 0.7604,
-  "test_rmse": 21.0,
-  "test_mae": 13.6692,
-  "test_r2": 0.7537
+  "cv_rmse": 18.084,
+  "cv_mae": 10.8158,
+  "cv_r2": 0.8134,
+  "test_rmse": 18.4198,
+  "test_mae": 10.6496,
+  "test_r2": 0.8105
 }

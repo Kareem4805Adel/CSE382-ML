@@ -8,10 +8,7 @@ reusable .joblib inference artifacts and comparison tables/plots.
 
 from __future__ import annotations
 
-import contextlib
-import io
 import json
-import re
 import time
 from pathlib import Path
 
@@ -24,8 +21,6 @@ import pandas as pd
 from sklearn.pipeline import Pipeline
 
 from src.preprocessing.Preprocessing import general_preprocessing
-from src.regression.baseline import run_baseline_regression
-from src.regression.tuned import run_tuned_regression
 from src.utils.script_runner import run_model_script
 
 REG_DIR = Path(__file__).resolve().parent
@@ -93,11 +88,6 @@ def _extract_tuned_row(
         "explained_variance": None,
     }
     return row, grid.best_params_
-
-
-def _parse_metric(text: str, label: str) -> float | None:
-    m = re.search(rf"{re.escape(label)}:\s*([-+]?\d*\.?\d+)", text)
-    return float(m.group(1)) if m else None
 
 
 def run_regression_pipeline(
@@ -183,68 +173,23 @@ def run_regression_pipeline(
     artifacts_to_save["mlp_tuned_original"] = {"preprocessor": ns_mlp_t["preprocessor"], "model": ns_mlp_t["best_model"]}
     last_eval_preds["MLPRegressor_Tuned_Original"] = (ns_mlp_t["y_test"], ns_mlp_t["best_model"].predict(ns_mlp_t["X_test"]))
 
-    # 7. baseline.py (RandomForestRegressor Baseline via src/preprocessing/preprocess.py)
-    _notify("[Regression 7/8] Calling src/regression/baseline.py (RandomForest Baseline)...")
+    # 7. baseline.py (RandomForestRegressor Baseline via Preprocessing.py)
+    _notify("[Regression 7/8] Running src/regression/baseline.py (RandomForest Baseline)...")
     t0 = time.perf_counter()
-    buf_rf_b = io.StringIO()
-    with contextlib.redirect_stdout(buf_rf_b):
-        rf_baseline_pipe = run_baseline_regression()
-    rf_b_text = buf_rf_b.getvalue()
-    print(rf_b_text, end="")
-    rows.append({
-        "model": "RandomForest_Baseline_LegacyPrep",
-        "family": "RandomForest",
-        "variant": "Baseline",
-        "feature_space": "Original",
-        "preprocessing": "preprocess.py (Legacy)",
-        "cv_mae": _parse_metric(rf_b_text, "Baseline MAE"),
-        "cv_mse": _parse_metric(rf_b_text, "Baseline MSE"),
-        "cv_rmse": _parse_metric(rf_b_text, "Baseline RMSE"),
-        "cv_r2": _parse_metric(rf_b_text, "Baseline R2"),
-        "test_mae": None,
-        "test_mse": None,
-        "test_rmse": None,
-        "test_r2": None,
-        "runtime_sec": round(time.perf_counter() - t0, 2),
-        "n_components": None,
-        "explained_variance": None,
-    })
-    artifacts_to_save["rf_baseline_legacy"] = {
-        "preprocessor": rf_baseline_pipe.named_steps["preprocessor"],
-        "model": rf_baseline_pipe.named_steps["regressor"],
-    }
+    ns_rf_b, _ = run_model_script(REG_DIR / "baseline.py")
+    rows.append(_extract_untuned_row("RandomForest_Baseline_Original", "RandomForest", "Original", ns_rf_b, time.perf_counter() - t0))
+    artifacts_to_save["rf_baseline_original"] = {"preprocessor": ns_rf_b["preprocessor"], "model": ns_rf_b["model"]}
+    last_eval_preds["RandomForest_Baseline_Original"] = (ns_rf_b["y_test"], ns_rf_b["model"].predict(ns_rf_b["X_test"]))
 
-    # 8. tuned.py (RandomForestRegressor Tuned via src/preprocessing/preprocess.py)
-    _notify("[Regression 8/8] Calling src/regression/tuned.py (RandomForest Tuned)...")
+    # 8. tuned.py (RandomForestRegressor Tuned via Preprocessing.py)
+    _notify("[Regression 8/8] Running src/regression/tuned.py (RandomForest Tuned)...")
     t0 = time.perf_counter()
-    buf_rf_t = io.StringIO()
-    with contextlib.redirect_stdout(buf_rf_t):
-        rf_tuned_pipe = run_tuned_regression()
-    rf_t_text = buf_rf_t.getvalue()
-    print(rf_t_text, end="")
-    rows.append({
-        "model": "RandomForest_Tuned_LegacyPrep",
-        "family": "RandomForest",
-        "variant": "Tuned",
-        "feature_space": "Original",
-        "preprocessing": "preprocess.py (Legacy)",
-        "cv_mae": None,
-        "cv_mse": None,
-        "cv_rmse": None,
-        "cv_r2": None,
-        "test_mae": _parse_metric(rf_t_text, "Test MAE"),
-        "test_mse": _parse_metric(rf_t_text, "Test MSE"),
-        "test_rmse": _parse_metric(rf_t_text, "Test RMSE"),
-        "test_r2": _parse_metric(rf_t_text, "Test R2"),
-        "runtime_sec": round(time.perf_counter() - t0, 2),
-        "n_components": None,
-        "explained_variance": None,
-    })
-    best_params["RandomForest_Tuned_LegacyPrep"] = rf_tuned_pipe.named_steps["regressor"].get_params()
-    artifacts_to_save["rf_tuned_legacy"] = {
-        "preprocessor": rf_tuned_pipe.named_steps["preprocessor"],
-        "model": rf_tuned_pipe.named_steps["regressor"],
-    }
+    ns_rf_t, _ = run_model_script(REG_DIR / "tuned.py")
+    rf_row, rf_bp = _extract_tuned_row("RandomForest_Tuned_Original", "RandomForest", "Original", ns_rf_t, time.perf_counter() - t0)
+    rows.append(rf_row)
+    best_params["RandomForest_Tuned_Original"] = rf_bp
+    artifacts_to_save["rf_tuned_original"] = {"preprocessor": ns_rf_t["preprocessor"], "model": ns_rf_t["best_model"]}
+    last_eval_preds["RandomForest_Tuned_Original"] = (ns_rf_t["y_test"], ns_rf_t["best_model"].predict(ns_rf_t["X_test"]))
 
     # Save all artifacts with top_countries metadata
     for key, payload in artifacts_to_save.items():
@@ -277,6 +222,8 @@ def run_regression_pipeline(
         "DecisionTree_Tuned_Original": "dt_tuned_original",
         "MLPRegressor_Baseline_Original": "mlp_baseline_original",
         "MLPRegressor_Tuned_Original": "mlp_tuned_original",
+        "RandomForest_Baseline_Original": "rf_baseline_original",
+        "RandomForest_Tuned_Original": "rf_tuned_original",
     }
     selected_key = name_to_key[str(best_row["model"])]
     selected_info = {

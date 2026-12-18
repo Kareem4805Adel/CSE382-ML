@@ -1,39 +1,46 @@
+"""Task A (ADR Regression) — Random Forest Baseline using leakage-audited Preprocessing.py."""
+
+import sys
+from pathlib import Path
+
 import numpy as np
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.pipeline import Pipeline
-from sklearn.model_selection import cross_validate
-from src.preprocessing.preprocess import load_and_preprocess_regression
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+from sklearn.model_selection import KFold, cross_validate
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+sys.path.append(str(PROJECT_ROOT))
+from src.preprocessing.Preprocessing import general_preprocessing, preprocess_regression
 
-def run_baseline_regression():
-    X_train_val, X_test, y_train_val, y_test, preprocessor = load_and_preprocess_regression()
+df_clean = general_preprocessing()
+X_train, X_test, y_train, y_test, preprocessor = preprocess_regression(df_clean)
 
-    baseline_pipeline = Pipeline(steps=[
-        ('preprocessor', preprocessor),
-        ('regressor', RandomForestRegressor(random_state=42, n_jobs=-1))
-    ])
+model = RandomForestRegressor(random_state=42)
 
-    print("Evaluating Baseline Random Forest (Cross-Validation)...")
-    cv_results = cross_validate(
-        baseline_pipeline, X_train_val, y_train_val,
-        cv=3,
-        scoring=['neg_mean_absolute_error', 'neg_mean_squared_error', 'r2'],
-        n_jobs=-1
-    )
+cv = KFold(n_splits=5, shuffle=True, random_state=42)
+scoring = {
+    "mae": "neg_mean_absolute_error",
+    "mse": "neg_mean_squared_error",
+    "r2": "r2",
+}
+cv_res = cross_validate(model, X_train, y_train, cv=cv, scoring=scoring, n_jobs=-1)
 
-    mae_base = -np.mean(cv_results['test_neg_mean_absolute_error'])
-    mse_base = -np.mean(cv_results['test_neg_mean_squared_error'])
-    r2_base = np.mean(cv_results['test_r2'])
+print("=== 5-Fold Cross-Validation Results (RandomForestRegressor) ===")
+print(f"MAE:  {-cv_res['test_mae'].mean():.4f}")
+print(f"MSE:  {-cv_res['test_mse'].mean():.4f}")
+print(f"RMSE: {np.sqrt(-cv_res['test_mse']).mean():.4f}")
+print(f"R2:   {cv_res['test_r2'].mean():.4f}")
 
-    print(f"Baseline MAE:  {mae_base:.4f}")
-    print(f"Baseline MSE:  {mse_base:.4f}")
-    print(f"Baseline RMSE: {np.sqrt(mse_base):.4f}")
-    print(f"Baseline R2:   {r2_base:.4f}")
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
 
-    # Fit the baseline pipeline on the full training split so it can be saved for inference
-    baseline_pipeline.fit(X_train_val, y_train_val)
-    return baseline_pipeline
+mae = mean_absolute_error(y_test, y_pred)
+mse = mean_squared_error(y_test, y_pred)
+rmse = np.sqrt(mse)
+r2 = r2_score(y_test, y_pred)
 
-
-if __name__ == "__main__":
-    run_baseline_regression()
+print("\n=== Final Test-Set Results (RandomForestRegressor) ===")
+print(f"MAE:  {mae:.4f}")
+print(f"MSE:  {mse:.4f}")
+print(f"RMSE: {rmse:.4f}")
+print(f"R2:   {r2:.4f}")

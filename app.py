@@ -199,7 +199,7 @@ def render_eda_page() -> None:
             {"Check": "Exact duplicate rows removed", "Count": summary["exact_duplicates_removed"]},
             {"Check": "Invalid 0-guest bookings removed", "Count": summary["zero_guest_rows_removed"]},
             {"Check": "Negative ADR rows removed", "Count": summary["negative_adr_rows_removed"]},
-            {"Check": "Extreme ADR >= 5,000 EUR (filtered in Regression & Clustering)", "Count": summary["extreme_adr_ge_5000_in_clean"]},
+            {"Check": "Extreme ADR >= 5,000 EUR (filtered in Regression only)", "Count": summary["extreme_adr_ge_5000_in_clean"]},
         ])
         st.markdown("**Cleaning & Outlier Filter Summary**")
         st.dataframe(clean_audit, width="stretch", hide_index=True)
@@ -488,8 +488,8 @@ def _build_artifact_display_maps(
         "DecisionTree_Tuned_Original": "reg_dt_tuned_original_artifact.joblib",
         "MLPRegressor_Baseline_Original": "reg_mlp_baseline_original_artifact.joblib",
         "MLPRegressor_Tuned_Original": "reg_mlp_tuned_original_artifact.joblib",
-        "RandomForest_Baseline_LegacyPrep": "reg_rf_baseline_legacy_artifact.joblib",
-        "RandomForest_Tuned_LegacyPrep": "reg_rf_tuned_legacy_artifact.joblib",
+        "RandomForest_Baseline_Original": "reg_rf_baseline_original_artifact.joblib",
+        "RandomForest_Tuned_Original": "reg_rf_tuned_original_artifact.joblib",
     }
     best_reg = reg_sel.get("artifact_file") if reg_sel else None
     if reg_df is not None:

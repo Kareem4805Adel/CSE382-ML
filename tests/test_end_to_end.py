@@ -88,10 +88,12 @@ class TestCSE382Pipeline(unittest.TestCase):
 
         reg_out = predict_regression(sample_booking)
         self.assertGreaterEqual(reg_out["predicted_adr"], 0.0)
-        rf_base_reg_out = predict_regression(
-            sample_booking, artifact_name="reg_rf_baseline_legacy_artifact.joblib"
-        )
-        self.assertGreaterEqual(rf_base_reg_out["predicted_adr"], 0.0)
+        for rf_art in [
+            "reg_rf_baseline_original_artifact.joblib",
+            "reg_rf_tuned_original_artifact.joblib",
+        ]:
+            rf_reg_out = predict_regression(sample_booking, artifact_name=rf_art)
+            self.assertGreaterEqual(rf_reg_out["predicted_adr"], 0.0)
 
         clf_out = predict_classification(sample_booking)
         self.assertIn(clf_out["predicted_is_canceled"], (0, 1))

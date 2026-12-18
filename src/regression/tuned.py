@@ -1,55 +1,67 @@
+"""Task A (ADR Regression) — Random Forest Tuned using leakage-audited Preprocessing.py."""
+
+import sys
+from pathlib import Path
+
 import numpy as np
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.pipeline import Pipeline
-from sklearn.model_selection import GridSearchCV
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from src.preprocessing.preprocess import load_and_preprocess_regression
+from sklearn.model_selection import GridSearchCV, KFold
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+sys.path.append(str(PROJECT_ROOT))
+from src.preprocessing.Preprocessing import general_preprocessing, preprocess_regression
 
-def run_tuned_regression():
-    X_train_val, X_test, y_train_val, y_test, preprocessor = load_and_preprocess_regression()
+df_clean = general_preprocessing()
+X_train, X_test, y_train, y_test, preprocessor = preprocess_regression(df_clean)
 
-    pipeline = Pipeline(steps=[
-        ('preprocessor', preprocessor),
-        ('regressor', RandomForestRegressor(random_state=42, n_jobs=-1))
-    ])
+base_rf = RandomForestRegressor(random_state=42)
 
-    param_grid = {
-        'regressor__n_estimators': [50, 100],
-        'regressor__max_depth': [10, 20, None],
-        'regressor__min_samples_split': [2, 5]
-    }
+param_grid = {
+    "n_estimators": [50, 100],
+    "max_depth": [10, 20, None],
+    "min_samples_split": [2, 5],
+}
 
-    print("Running Hyperparameter Optimization for Random Forest...")
-    grid_search = GridSearchCV(
-        estimator=pipeline,
-        param_grid=param_grid,
-        cv=3,
-        scoring='neg_mean_absolute_error',
-        n_jobs=-1,
-        verbose=1
-    )
+cv = KFold(n_splits=5, shuffle=True, random_state=42)
 
-    grid_search.fit(X_train_val, y_train_val)
+grid = GridSearchCV(
+    estimator=base_rf,
+    param_grid=param_grid,
+    cv=cv,
+    scoring={
+        "mae": "neg_mean_absolute_error",
+        "mse": "neg_mean_squared_error",
+        "r2": "r2",
+    },
+    refit="mse",
+    n_jobs=-1,
+    verbose=1,
+)
+grid.fit(X_train, y_train)
 
-    print("\nHyperparameter Optimization Results:")
-    print(f"Best Parameters: {grid_search.best_params_}")
+best_idx = grid.best_index_
+cv_res = grid.cv_results_
 
-    best_model = grid_search.best_estimator_
-    y_pred = best_model.predict(X_test)
+print("\n=== Best Hyperparameters (RandomForestRegressor) ===")
+print(grid.best_params_)
 
-    mae_test = mean_absolute_error(y_test, y_pred)
-    mse_test = mean_squared_error(y_test, y_pred)
-    r2_test = r2_score(y_test, y_pred)
+print("\n=== Best 5-Fold Cross-Validation Results ===")
+print(f"MAE:  {-cv_res['mean_test_mae'][best_idx]:.4f}")
+print(f"MSE:  {-cv_res['mean_test_mse'][best_idx]:.4f}")
+print(f"RMSE: {np.sqrt(-cv_res['mean_test_mse'][best_idx]):.4f}")
+print(f"R2:   {cv_res['mean_test_r2'][best_idx]:.4f}")
 
-    print(f"\nFinal Test Set Performance (Tuned):")
-    print(f"Test MAE:  {mae_test:.4f}")
-    print(f"Test MSE:  {mse_test:.4f}")
-    print(f"Test RMSE: {np.sqrt(mse_test):.4f}")
-    print(f"Test R2:   {r2_test:.4f}")
+best_model = grid.best_estimator_
+y_pred = best_model.predict(X_test)
 
-    return best_model
+mae = mean_absolute_error(y_test, y_pred)
+mse = mean_squared_error(y_test, y_pred)
+rmse = np.sqrt(mse)
+r2 = r2_score(y_test, y_pred)
 
-
-if __name__ == "__main__":
-    run_tuned_regression()
+print("\n=== Final Test-Set Results (GridSearchCV Best RandomForestRegressor) ===")
+print(f"MAE:  {mae:.4f}")
+print(f"MSE:  {mse:.4f}")
+print(f"RMSE: {rmse:.4f}")
+print(f"R2:   {r2:.4f}")
