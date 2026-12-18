@@ -30,6 +30,10 @@ def run_baseline_regression():
     print(f"Baseline RMSE: {np.sqrt(mse_base):.4f}")
     print(f"Baseline R2:   {r2_base:.4f}")
 
+    # Fit the baseline pipeline on the full training split so it can be saved for inference
+    baseline_pipeline.fit(X_train_val, y_train_val)
+    return baseline_pipeline
+
 
 if __name__ == "__main__":
     run_baseline_regression()

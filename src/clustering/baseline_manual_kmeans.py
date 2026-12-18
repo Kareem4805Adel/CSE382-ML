@@ -9,7 +9,6 @@ sys.path.append(str(PROJECT_ROOT))
 from src.preprocessing.Preprocessing import general_preprocessing, preprocess_clustering
 
 df_clean = general_preprocessing()
-df_clean = df_clean[df_clean["ADR"] < 5000]
 X, preprocessor, X_raw = preprocess_clustering(df_clean)
 
 # Investigate k = 2..10 using Silhouette Score & Davies-Bouldin Index (no arbitrary guess)

@@ -10,7 +10,6 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(PROJECT_ROOT))
 
 df_clean = general_preprocessing()
-df_clean = df_clean[df_clean["ADR"] < 5000]
 X, preprocessor, X_raw = preprocess_clustering(df_clean)
 
 

@@ -188,7 +188,7 @@ def run_regression_pipeline(
     t0 = time.perf_counter()
     buf_rf_b = io.StringIO()
     with contextlib.redirect_stdout(buf_rf_b):
-        run_baseline_regression()
+        rf_baseline_pipe = run_baseline_regression()
     rf_b_text = buf_rf_b.getvalue()
     print(rf_b_text, end="")
     rows.append({
@@ -209,6 +209,10 @@ def run_regression_pipeline(
         "n_components": None,
         "explained_variance": None,
     })
+    artifacts_to_save["rf_baseline_legacy"] = {
+        "preprocessor": rf_baseline_pipe.named_steps["preprocessor"],
+        "model": rf_baseline_pipe.named_steps["regressor"],
+    }
 
     # 8. tuned.py (RandomForestRegressor Tuned via src/preprocessing/preprocess.py)
     _notify("[Regression 8/8] Calling src/regression/tuned.py (RandomForest Tuned)...")

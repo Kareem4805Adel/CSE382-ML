@@ -488,6 +488,7 @@ def _build_artifact_display_maps(
         "DecisionTree_Tuned_Original": "reg_dt_tuned_original_artifact.joblib",
         "MLPRegressor_Baseline_Original": "reg_mlp_baseline_original_artifact.joblib",
         "MLPRegressor_Tuned_Original": "reg_mlp_tuned_original_artifact.joblib",
+        "RandomForest_Baseline_LegacyPrep": "reg_rf_baseline_legacy_artifact.joblib",
         "RandomForest_Tuned_LegacyPrep": "reg_rf_tuned_legacy_artifact.joblib",
     }
     best_reg = reg_sel.get("artifact_file") if reg_sel else None

@@ -1,9 +1,9 @@
 algorithm,variant,sample_size,n_clusters,noise_pct,silhouette,davies_bouldin,bic,aic,params,opt_time_sec
-KMeans,Baseline,53273,2,0.0,0.517,1.2684,,,"{""n_clusters"": 2, ""n_init"": 10}",15.736
-KMeans,Tuned (Optuna),53273,2,0.0,0.517,1.2684,,,"{""n_clusters"": 2, ""n_init"": 10}",46.839
-GMM,Baseline,53274,2,0.0,0.4381,1.8174,-8839575.1,-8857154.9,"{""n_components"": 2, ""covariance_type"": ""full""}",33.808
-GMM,Tuned (Optuna),53274,2,0.0,0.5238,1.2111,-3637457.6,-3646633.9,"{""n_components"": 2, ""covariance_type"": ""tied"", ""reg_covar"": 2.570198686618917e-05, ""n_init"": 3}",139.912
-Agglomerative,Baseline,10000,2,0.0,0.4292,1.7079,,,"{""n_clusters"": 2, ""linkage"": ""ward"", ""metric"": ""euclidean""}",58.352
-Agglomerative,Tuned (Optuna),10000,2,0.0,0.8652,0.643,,,"{""n_clusters"": 2, ""linkage"": ""average"", ""metric"": ""euclidean""}",147.409
-DBSCAN,Baseline,10000,4,1.64,0.444,0.8711,,,"{""eps"": 3.5, ""min_samples"": 20}",42.947
-DBSCAN,Tuned (Optuna),10000,2,4.19,0.6106,0.6151,,,"{""metric"": ""manhattan"", ""min_samples"": 20, ""eps"": 4.872223685309239}",64.766
+KMeans,Baseline,53274,2,0.0,0.523,1.2616,,,"{""n_clusters"": 2, ""n_init"": 10}",17.136
+KMeans,Tuned (Optuna),53274,2,0.0,0.523,1.2616,,,"{""n_clusters"": 2, ""n_init"": 10}",94.48
+GMM,Baseline,53274,2,0.0,0.4381,1.8174,-8839575.1,-8857154.9,"{""n_components"": 2, ""covariance_type"": ""full""}",145.196
+GMM,Tuned (Optuna),53274,2,0.0,0.5238,1.2111,-3637457.6,-3646633.9,"{""n_components"": 2, ""covariance_type"": ""tied"", ""reg_covar"": 2.570198686618917e-05, ""n_init"": 3}",121.705
+Agglomerative,Baseline,10000,2,0.0,0.4292,1.7079,,,"{""n_clusters"": 2, ""linkage"": ""ward"", ""metric"": ""euclidean""}",48.927
+Agglomerative,Tuned (Optuna),10000,2,0.0,0.8652,0.643,,,"{""n_clusters"": 2, ""linkage"": ""average"", ""metric"": ""euclidean""}",121.486
+DBSCAN,Baseline,10000,4,1.64,0.444,0.8711,,,"{""eps"": 3.5, ""min_samples"": 20}",35.111
+DBSCAN,Tuned (Optuna),10000,2,4.19,0.6106,0.6151,,,"{""metric"": ""manhattan"", ""min_samples"": 20, ""eps"": 4.872223685309239}",55.111
