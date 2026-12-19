@@ -1,4 +1,3 @@
-from pathlib import Path
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -17,7 +16,7 @@ df_clean = general_preprocessing()
 X_cluster_proc, preprocessor, X_cluster_raw = preprocess_clustering(df_clean)
 
 # 3. Representative Stratified Sampling (Agglomerative is O(n^2) memory)
-# Sample 5,000 rows stratified by MarketSegment so all booking channels stay proportional
+# Sample 10,000 rows stratified by MarketSegment so all booking channels stay proportional
 SAMPLE_SIZE = 10000
 idx_all = np.arange(len(X_cluster_raw))
 idx_sample, _ = train_test_split(

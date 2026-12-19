@@ -1,10 +1,8 @@
-from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.cluster import DBSCAN
 from sklearn.metrics import davies_bouldin_score, silhouette_score
 from sklearn.model_selection import train_test_split
-from sklearn.neighbors import NearestNeighbors
 
 import sys
 from pathlib import Path
@@ -33,22 +31,7 @@ else:
 
 print(f"Running DBSCAN on {len(X_data):,} bookings with {X_data.shape[1]} features.")
 
-# 4. k-Distance Graph to inspect sensible eps range
-# k_nn = 10
-# nbrs = NearestNeighbors(n_neighbors=k_nn, n_jobs=-1).fit(X_data)
-# distances, _ = nbrs.kneighbors(X_data)
-# k_distances = np.sort(distances[:, -1])
-
-# fig, ax = plt.subplots(figsize=(8, 4))
-# ax.plot(k_distances, color="steelblue", linewidth=1.5)
-# ax.set_title(f"{k_nn}-Nearest Neighbor Distance Plot (Elbow Suggests eps)")
-# ax.set_xlabel("Points Sorted by Distance")
-# ax.set_ylabel(f"Distance to {k_nn}-th Nearest Neighbor")
-# ax.grid(True, alpha=0.3)
-# plt.tight_layout()
-# plt.show()
-
-# 5. Search sensible (eps, min_samples) combinations
+# 4. Search sensible (eps, min_samples) combinations
 eps_values = [1.5, 2.0, 2.5, 3.0, 3.5, 4.0]
 min_samples_values = [5, 10, 20]
 
@@ -90,7 +73,7 @@ if best_params is None:
 
 print(f"\nSelected Best Params: {best_params} (Non-noise Silhouette = {best_sil:.4f})")
 
-# 6. 2D PCA Visualization of DBSCAN Clusters + Noise
+# 5. 2D PCA Visualization of DBSCAN Clusters + Noise
 X_pca, pca = apply_pca(X_data, n_components=2)
 var_explained = pca.explained_variance_ratio_.sum() * 100
 
@@ -117,7 +100,7 @@ ax.grid(True, alpha=0.3)
 plt.tight_layout()
 plt.show()
 
-# 7. Cluster Interpretation Table
+# 6. Cluster Interpretation Table
 df_data_raw["Cluster"] = best_labels
 numeric_cols = [
     "LeadTime", "TotalNights", "TotalGuests", "ADR",
